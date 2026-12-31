@@ -1,75 +1,74 @@
-# Configuración de PyJX2
+# Configuración
 
-PyJX2 utiliza un sistema de configuración jerárquico que permite definir parámetros a través de archivos fijos (`TOML`/`JSON`), variables de entorno o argumentos de línea de comandos.
+## Origen y precedencia
 
-## Orden de Prioridad
+La CLI admite un archivo TOML o JSON, las variables de entorno y parámetros de autenticación/proyecto.
 
-!!! note "Jerarquía de Precedencia"
-    PyJX2 busca configuraciones en el siguiente orden. El primero que encuentre "gana":
-    1.  **Parámetros CLI específicos** (`--test-plan`, etc.)
-    2.  **Credenciales CLI** (`--jira-username`, etc.)
-    3.  **Variables de Entorno** (`PYJX2_AUTH_*`)
-    4.  **Archivo de Configuración** (`pyjx2.toml` o `.json`)
+<div class="pyjx2-steps" markdown>
 
----
+1. Se selecciona el archivo indicado mediante `--config` o se busca `pyjx2.toml` y después `pyjx2.json` en el directorio de trabajo.
+2. Si existe el archivo, se valida su esquema **antes** de aplicar variables de entorno.
+3. Las variables de entorno no vacías sustituyen sus campos correspondientes.
+4. Los valores de autenticación y proyecto enviados por la CLI se aplican encima.
 
-## Esquema Técnico
+</div>
 
-### Sección `[auth]`
-Configuración base para el motor de conexión con Atlassian.
+!!! important "Comportamiento de la versión actual"
+    Los comandos Setup y Sync declaran `--env QA` por defecto y requieren sus argumentos operativos (plan, título, aplicación o ejecución, carpeta, estado). Los valores `[setup]` y `[sync]` del archivo se cargan en Settings, pero la CLI actual no los usa para sustituir estos argumentos. Indica `--env DEV` explícitamente si corresponde.
 
-| Clave | Tipo | Descripción |
-| :--- | :--- | :--- |
-| `username` | String | **(Requerido)** Usuario o email de la API de Jira. |
-| `password` | String | **(Requerido)** API Token. Soporta formato cifrado `ENC:`. |
-| `env` | String | Entorno: `QA` (Default) o `DEV`. |
+## Variables disponibles
 
-!!! warning "Seguridad de Credenciales"
-    Nunca compartas o subas a control de versiones archivos que contengan contraseñas en texto plano. Utiliza el comando `pyjx2 config encrypt-pass` para cifrarlas antes de agregarlas al archivo `.toml`.
+| Variable | Campo |
+| --- | --- |
+| `PYJX2_AUTH_USERNAME` | `auth.username` |
+| `PYJX2_AUTH_PASSWORD` | `auth.password` |
+| `PYJX2_AUTH_ENV` | `auth.env` (QA/DEV) |
+| `PYJX2_PROJECT_KEY` | `project.key` |
 
-### Sección `[setup]`
-Valores predeterminados para el flujo de preparación.
+En CI, utiliza secretos del proveedor como variables de entorno, sin imprimir sus valores. Si no hay archivo de configuración, se admiten credenciales aportadas por entorno.
 
-| Clave | Tipo | Descripción |
-| :--- | :--- | :--- |
-| `test_plan_key` | String | Llave del Test Plan por defecto. |
-| `execution_summary` | String | Título genérico para nuevas ejecuciones. |
-| `test_mode` | String | Modo: `clone` (Default) o `add`. |
+## Ejemplo TOML
 
----
-
-## Variables de Entorno
-
-PyJX2 escanea automáticamente el entorno local buscando el prefijo `PYJX2_AUTH_`. Ideal para **Pipelines CI/CD**.
-
-- `PYJX2_AUTH_USERNAME`
-- `PYJX2_AUTH_PASSWORD` (Soporta `ENC:`)
-- `PYJX2_AUTH_ENV`
-
----
-
-## Ejemplo Completo (`pyjx2.toml`)
-
-```toml
+~~~toml
 [auth]
-username = "admin@example.com"  # (1)
-password = "ENC:gAAAAABlkX2..."  # (2)
-env = "QA"                      # (3)
+env = "QA"
+username = "usuario-ejemplo"
+password = "CREDENCIAL_DE_EJEMPLO"
+
+[project]
+key = "PROJ"
 
 [setup]
-test_mode = "add"               # (4)
-execution_summary = "Nightly Test Execution"
+test_plan_key = "PROJ-100"
+execution_summary = "Regresión de ejemplo"
+test_mode = "clone"
 
 [sync]
-folder = "./evidence"           # (5)
-status = "PASS"                 # (6)
+execution_key = "PROJ-200"
+folder = "./evidencias"
+status = "PASS"
 recursive = true
-allowed_extensions = [".pdf", ".png", ".jpg"]
-```
+upload_mode = "append"
+allowed_extensions = [".pdf", ".png"]
+~~~
 
-1.  Tu correo electrónico o identificador de usuario en Atlassian.
-2.  Token de API (altamente recomendado usar el formato cifrado `ENC:`).
-3.  Entorno de destino: `QA` o `DEV`.
-4.  Controla si los casos de prueba se clonan o se agregan directamente.
-5.  Ruta local donde se encuentran los archivos de evidencia.
-6.  Estado que se aplicará a los tests sincronizados con éxito.
+## Ejemplo JSON equivalente de autenticación
+
+~~~json
+{
+  "auth": {
+    "env": "QA",
+    "username": "usuario-ejemplo",
+    "password": "CREDENCIAL_DE_EJEMPLO"
+  },
+  "project": {"key": "PROJ"}
+}
+~~~
+
+No guardes claves reales en archivos versionados. Consulta los archivos de ejemplo del repositorio y [Seguridad](security.md).
+
+## Entorno y proyecto
+
+El código selecciona perfiles internos QA/DEV mediante `_ENV_ENDPOINTS` en `pyjx2/infrastructure/config/settings.py`. Los perfiles contienen endpoints de ejemplo y rutas Raven. No hay un parámetro público de URL en la CLI ni un campo de URL en el esquema actual; una integración real debe adaptar y validar estos perfiles con su instancia Jira/Xray. No se garantiza compatibilidad directa con Jira Cloud.
+
+El proyecto de destino se toma de `project.key` (o `--project-key`); si no está definido, Setup infiere el prefijo de la llave del Test Plan.

@@ -1,36 +1,37 @@
-# Seguridad y Cifrado Simétrico 🔒
+# Seguridad y cifrado
 
-PYJX2 se construyó en torno a principios de seguridad y privacidad a lo largo de su arquitectura para asegurar que, sin importar bajo qué contexto operes, tus credenciales de Atlassian Jira no corran alto riesgo dentro de entornos compartidos de repositorio debido a la inadvertencia en archivos `.toml`.
+## Manejo recomendado
 
-## El Algoritmo 
+- Utiliza credenciales de alcance limitado y almacénalas en el gestor de secretos de CI/CD.
+- No publiques archivos `pyjx2.toml` o `pyjx2.json` con datos reales, ni credenciales en logs, capturas o historial de terminal.
+- Usa un entorno de pruebas y confirma el destino antes de ejecutar Setup o Sync.
+- Rota las credenciales si sospechas que se han expuesto.
 
-Hemos provisto capacidades de control empleando la capa **Advanced Encryption Standard (AES) - 128 bit**, concretadas de forma estricta tras la interface **Fernet** nativa gracias a la librería local `cryptography`. Todo recae en un sistema de cifrado simétrico que bloquea miradas curiosas. Durante el ciclo de vida, esta información es ofuscada o inyectada just-in-time bajo demanda sin almacenar nunca transitorios libres en memoria.
+## Formato ENC
 
-## Comandos Interactivos (CLI)
+La herramienta ofrece cifrado simétrico Fernet mediante `cryptography` y espera el prefijo `ENC:` para tokens cifrados.
 
-Jamás coloques tus credenciales sin encriptación. Usa los subcomandos especializados adjuntos a la categoría `config` para resguardar tus keys:
+!!! danger "Límite de seguridad"
+    La implementación actual deriva la llave de una semilla y sal fijas incluidas en el código. Por lo tanto, `ENC:` evita mostrar texto plano directamente, pero **no constituye un almacén seguro frente a alguien que tenga acceso al código y al token**. No publiques ni siquiera credenciales cifradas de esta forma.
 
-### Encriptar credencial en texto plano
-```bash
-pyjx2 config encrypt-pass TU_PASSWORD_LIGERO_Y_REAL_AQUI
-```
-El Output emitido será semánticamente similar a `ENC:yXv5xT2_FqD6sYAAK`. Esta string (con la pre-adición `ENC:`) deberá ser pegada idéntica internamente en tu `pyjx2.toml`, o exportada bajo tu clave global de entorno `PYJX2_JIRA_PASSWORD`. ¡La interfaz TUI o CLI lo leerá internamente y se encargará del resto!
+## Utilidades CLI
 
-### Desencriptar la credencial (Auditoría)
-Si olvidaste cuál clave encriptaste para ese proyecto, siempre puedes usar una función inversa para leer temporalmente qué dice. (Ideal para procesos correctivos o comprobaciones).
-```bash
-pyjx2 config decrypt-pass "ENC:yXv5xT2_FqD6sYAAK..."
-```
-Esto arrojará temporalmente la revelación textual de vuelta a tu terminal segura.
+Los ejemplos usan valores ficticios:
 
-## Uso en Scripts
+~~~bash
+pyjx2 config encrypt-pass VALOR_DE_EJEMPLO
+pyjx2 config decrypt-pass "ENC:TOKEN_DE_EJEMPLO"
+~~~
 
-PYJX2 habilita la función como métodos estandarizados para que los reuses internamente o construyas tus propios pipelines:
+El segundo comando muestra texto descifrado cuando el token es válido. Evita utilizar secretos reales como argumentos de terminal o registrar la salida.
 
-```python
-from pyjx2.api.client import PyJX2
+## Desde Python
 
-# El token regresado por esto guardalo e inyéctalo donde quieras
-token = PyJX2.encrypt_password("MypasswordSecret") 
-# ENC:...
-```
+~~~python
+from pyjx2 import PyJX2
+
+token = PyJX2.encrypt_password("valor-de-ejemplo")
+assert PyJX2.decrypt_password(token) == "valor-de-ejemplo"
+~~~
+
+La API no convierte esta facilidad en una infraestructura de gestión de secretos. Para automatizaciones productivas, inyecta credenciales desde tu almacén de secretos.

@@ -1,78 +1,72 @@
-repo_url: https://github.com/angel-valdezzz/PYJX2
-repo_name: angel-valdezzz/PYJX2
 site_name: PYJX2
+site_description: Manual técnico de automatización de pruebas y evidencias para Jira y Xray.
+site_url: https://angel-valdezzz.github.io/PYJX2/
+repo_url: https://github.com/angel-valdezzz/PYJX2
+repo_name: PYJX2
 docs_dir: docs
 site_dir: pyjx2/_bundled_docs
-
-extra_css:
-  - stylesheets/extra.css
-
-nav:
-  - Intro: index.md
-  - Primeros Pasos:
-      - Instalación: getting-started/installation.md
-      - Configuración: getting-started/configuration.md
-      - Seguridad y Cifrado: getting-started/security.md
-  - Guías de Usuario:
-      - Preparación (Setup): user-guides/setup.md
-      - Sincronización (Sync): user-guides/sync.md
-      - Casos de Uso Comunes: user-guides/common-use-cases.md
-  - Interfaces:
-      - Línea de Comandos (CLI): interfaces/cli.md
-      - Interfaz Gráfica (TUI): interfaces/tui.md
-  - Avanzado:
-      - API Python: advanced/python-api.md
-      - Calidad de Código: advanced/code-quality.md
+use_directory_urls: false
 
 theme:
   name: material
-
-  features:
-    - navigation.tabs
-    - navigation.tabs.sticky
-    - navigation.top
-    - navigation.footer
-    - content.code.copy
-    - content.tabs.link
-    - content.code.annotate
-
+  language: es
+  font: false
   icon:
     repo: fontawesome/brands/github
+    logo: material/source-branch
     annotation: material/plus-circle
-
   palette:
     - media: "(prefers-color-scheme)"
+      scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-auto
         name: Cambiar a modo claro
-      primary: custom
-      accent: custom
-
     - media: "(prefers-color-scheme: light)"
       scheme: default
+      primary: custom
+      accent: custom
       toggle:
         icon: material/brightness-7
         name: Cambiar a modo oscuro
-      primary: custom
-      accent: custom
-
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      toggle:
-        icon: material/brightness-4
-        name: Cambiar a preferencia del sistema
       primary: custom
       accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Usar preferencia del sistema
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.path
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+    - content.tooltips
+
+plugins:
+  - search:
+      lang: es
 
 markdown_extensions:
   - admonition
-  - pymdownx.details
-  - pymdownx.superfences
   - attr_list
   - md_in_html
-  - pymdownx.emoji:
-      emoji_index: !!python/name:material.extensions.emoji.twemoji
-      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences
   - pymdownx.highlight:
       anchor_linenums: true
       line_spans: __span
@@ -83,4 +77,37 @@ markdown_extensions:
       alternate_style: true
   - pymdownx.tasklist:
       custom_checkbox: true
-  - tables
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+extra_css:
+  - stylesheets/extra.css
+
+nav:
+  - Inicio: index.md
+  - Panorama:
+      - panorama/index.md
+      - Modelo operativo: panorama/modelo-operativo.md
+      - Arquitectura técnica: panorama/arquitectura.md
+  - Primeros pasos:
+      - getting-started/index.md
+      - Instalación: getting-started/installation.md
+      - Configuración: getting-started/configuration.md
+      - Recorrido guiado: getting-started/quickstart.md
+      - Seguridad: getting-started/security.md
+  - Guías técnicas:
+      - user-guides/index.md
+      - Preparación (Setup): user-guides/setup.md
+      - Sincronización (Sync): user-guides/sync.md
+      - Integración con CI/CD: user-guides/common-use-cases.md
+      - CLI: interfaces/cli.md
+      - TUI: interfaces/tui.md
+      - API Python: advanced/python-api.md
+  - Referencia:
+      - reference/index.md
+      - Resultados y convenciones: reference/results.md
+  - Operación:
+      - operation/index.md
+      - Buenas prácticas y solución de problemas: operation/troubleshooting.md
+      - Calidad de código: advanced/code-quality.md
