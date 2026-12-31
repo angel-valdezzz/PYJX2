@@ -1,44 +1,74 @@
 # Instalación
 
-A fin de ejecutar una regresión, necesitas adecuar tu entorno primero. PyJX2 se encuentra empaquetado asimilando una aplicación ejecutable nativa construida a base de librerías modernas como Textual, Typer y Requests, garantizando una instalación rápida.
+## Requisitos
 
-## Requisitos Previos
+- Python 3.10 o superior, conforme a `pyproject.toml`.
+- Acceso al repositorio y conexión a la instancia Jira/Xray compatible.
+- Credenciales y permisos para consultar el plan, crear objetos y modificar resultados.
+- Terminal para CLI o TUI.
 
-!!! info "Requisitos Técnicos"
-    - **Python**: Versión 3.10 o superior (Recomendado >= 3.11).
-    - **Credenciales**: Acceso a Jira Cloud y Xray API App credentials.
+!!! warning "Adaptación a tu instancia"
+    Los perfiles QA y DEV de la versión actual utilizan URLs de ejemplo. Antes de operar contra una instancia real, revisa la [configuración y sus límites](configuration.md).
 
-## Métodos de Instalación
+## Instalar desde el repositorio
 
-=== "Pip (Nativo)"
-    La herramienta incluye un archivo `pyproject.toml` optimizado.
+~~~bash
+git clone https://github.com/angel-valdezzz/PYJX2.git
+cd PYJX2
+~~~
 
-    ??? tip "Aislamiento de Entorno (Recomendado)"
-        Se recomienda instalar PyJX2 dentro de un entorno virtual (`venv` o `conda`) para evitar conflictos.
+=== "Pip"
 
-    ```bash
-    pip install -e .
-    ```
+    ~~~bash
+    python -m venv .venv
+    ~~~
 
-    O instale manualmente las dependencias críticas:
-    ```bash
-    pip install requests typer rich textual toml jsonschema cryptography
-    ```
+    En PowerShell activa el entorno con:
+
+    ~~~powershell
+    .\.venv\Scripts\Activate.ps1
+    python -m pip install .
+    ~~~
+
+    En Bash:
+
+    ~~~bash
+    source .venv/bin/activate
+    python -m pip install .
+    ~~~
 
 === "Poetry"
-    Mantenemos soporte total para el gestor moderno *Python Poetry*:
 
-    ```bash
-    # Instalación automática de dependencias y CLI
-    poetry install
+    ~~~bash
+    poetry install --with dev,docs
+    poetry run pyjx2 --help
+    ~~~
 
-    # Acceso al entorno virtual
-    poetry shell
-    ```
+Para desarrollo con Pip, usa `python -m pip install -e .` en lugar de la instalación normal.
 
-=== "Entorno de Desarrollo"
-    Si planeas extender la funcionalidad o la documentación:
+## Verificar instalación
 
-    !!! note "Perfiles Adicionales"
-        - **Pip**: `pip install ".[dev,docs]"`
-        - **Poetry**: `poetry install --with dev,docs`
+~~~bash
+pyjx2 --help
+pyjx2 setup --help
+pyjx2 sync --help
+~~~
+
+## Abrir el manual y la interfaz
+
+~~~bash
+pyjx2 docs
+pyjx2 tui
+~~~
+
+El comando `docs` abre primero la documentación empaquetada, si existe; para trabajar con la última fuente Markdown ejecuta `poetry run mkdocs serve` desde el repositorio. La [versión web](https://angel-valdezzz.github.io/PYJX2/) se publica por separado mediante GitHub Pages.
+
+## Construir documentación en desarrollo
+
+~~~bash
+poetry install --with docs
+poetry run mkdocs build --strict --site-dir site
+poetry run mkdocs serve
+~~~
+
+Para regenerar el contenido distribuido dentro del paquete usa `poetry run mkdocs build --strict` antes de construir el wheel. No se descarga documentación ni se necesitan credenciales Jira para construir el sitio.

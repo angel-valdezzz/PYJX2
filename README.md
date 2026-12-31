@@ -2,14 +2,16 @@
 
 Herramienta de automatización para **Jira** y **Xray** con arquitectura limpia en Python, interfaces CLI y TUI, y una API de scripting.
 
+**[Documentación completa](https://angel-valdezzz.github.io/PYJX2/)** · [Código fuente del manual](docs/index.md)
+
 ## Características
 
 - **`setup`**: Crea un entorno de pruebas a partir de un Test Plan, permitiendo clonar o agregar casos de prueba, organizarlos en Test Sets y vincularlos a un Test Execution.
-- **`sync`**: Escanea carpetas de evidencias, hace coincidencia con casos de prueba y actualiza estados, además de subir adjuntos.
+- **`sync`**: Escanea carpetas de evidencias, hace coincidencia con casos de prueba y actualiza estados, además de subir adjuntos (coincidencia por prefijo del summary del caso).
 - **`docs`**: Lanza el manual de usuario inmersivo en pantalla completa.
 - **TUI**: Interfaz gráfica de terminal con áreas dedicadas para Preparación, Sincronización, Configuración y Seguridad.
 - **Configuración flexible**: Soporte para archivos `.toml`, `.json` y variables de entorno.
-- **Seguridad**: Cifrado simétrico AES para proteger contraseñas en archivos de configuración.
+- **Seguridad**: Formato ENC mediante Fernet (no sustituye un almacén de secretos; utiliza una clave derivada de parámetros fijos).
 
 ## Instalación
 
@@ -31,7 +33,7 @@ pip install requests typer rich textual toml jsonschema cryptography
 
 ```bash
 poetry install
-poetry shell
+poetry run pyjx2 --help
 ```
 
 ## Configuración
@@ -39,10 +41,10 @@ poetry shell
 Crea un archivo `pyjx2.toml` en tu directorio de trabajo:
 
 ```toml
-[jira]
+[auth]
 env = "QA"
 username = "usuario@ejemplo.com"
-password = "ENC:gAAAAAB..." # Password cifrado opcional
+password = "CREDENCIAL_DE_EJEMPLO" # No guardar secretos reales en Git
 ```
 
 > [!NOTE]
@@ -50,12 +52,12 @@ password = "ENC:gAAAAAB..." # Password cifrado opcional
 
 ## Seguridad y Cifrado
 
-Para evitar guardar contraseñas en texto plano:
+El formato ENC sirve para evitar la visualización directa en texto plano, pero la llave derivada es fija: no publiques tokens ni credenciales reales.
 
 1. Genera tu token cifrado:
 
 ```bash
-pyjx2 config encrypt-pass TU_PASSWORD
+pyjx2 config encrypt-pass VALOR_DE_EJEMPLO
 ```
 
 2. Usa el resultado `ENC:...` en tus archivos de configuración o variables de entorno.
@@ -170,7 +172,7 @@ El proyecto incluye análisis estático y de arquitectura:
 ```bash
 poetry run ruff format pyjx2 tests
 poetry run ruff check pyjx2 tests
-poetry run mypy pyjx2 tests
+poetry run mypy
 poetry run lint-imports
 ```
 

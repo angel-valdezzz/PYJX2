@@ -1,54 +1,50 @@
-# Casos de Uso Comunes
+# Integración con CI/CD
 
-Esta sección describe escenarios típicos de implementación de PyJX2 en entornos profesionales de ingeniería de software y control de calidad (QA).
+La herramienta no ejecuta los tests ni infiere su estado desde un reporte de automatización. La suite de pruebas debe generar sus evidencias y determinar los resultados; PYJX2 recibe esos datos explícitamente.
 
-## 1. Integración en Pipelines de CI/CD (Jenkins / GitLab CI)
+## Flujo recomendado
 
-El uso principal de PyJX2 en entornos automatizados es la preparación de ejecuciones antes del despliegue y la sincronización de resultados después de las pruebas.
+<div class="pyjx2-steps" markdown>
 
-### Escenario: Post-Ejecución de Selenium/Cypress
-Si tu suite de automatización genera capturas de pantalla o reportes PDF, puedes sincronizarlos automáticamente.
+1. Prepara o elige una ejecución destino.
+2. Ejecuta la suite de Robot Framework, pytest u otro framework.
+3. Organiza los archivos para que sus nombres comiencen con el summary del test en Xray.
+4. Convierte el resultado de cada test a un estado válido de PYJX2.
+5. Publica evidencias con Sync y verifica errores y conteos.
 
-**Configuración recomendada:**
-Usa variables de entorno para evitar almacenar credenciales en el código del pipeline.
+</div>
 
-```bash
-# Jenkins Pipeline Snippet
-sh "pyjx2 sync --execution ${JIRA_EXEC_KEY} --folder ./automated-results/screenshots --status PASS"
-```
+## Ejemplo de etapa de publicación
 
-## 2. Automatización mediante Scripts Python
+Este fragmento es ilustrativo; `JIRA_EXEC_KEY` debe venir del paso que crea o selecciona la ejecución, y `QA_STATUS` de tu lógica de resultados. No asignes PASS indiscriminadamente.
 
-Si tu organización utiliza Python para orquestar herramientas de bajo nivel, puedes usar el cliente `PyJX2` como motor de comunicación.
+~~~bash
+pyjx2 sync --env QA --execution "$JIRA_EXEC_KEY" --folder ./evidencias --status "$QA_STATUS" --extensions .pdf,.png
+~~~
 
-### Escenario: Clonación Masiva para Regresión
-Carga un plan de pruebas y genera una ejecución de forma programática.
+Inyecta `PYJX2_AUTH_USERNAME` y `PYJX2_AUTH_PASSWORD` desde los secretos del pipeline, sin registrar sus valores. Para lotes con estados distintos, utiliza un mapa por test.
 
-```python
+## Control de errores con Python
+
+~~~python
 from pyjx2 import PyJX2
 
-# 1. Initialize with config (reads env vars for security)
-pjx = PyJX2.from_config()
-
-# 2. Daily Setup
-result = pjx.setup(
-    test_plan_key="QAX-50",
-    execution_summary="Daily Regression Cycle",
-    application="CORE_API",
-    test_mode="clone"
+client = PyJX2.from_config()
+result = client.sync(
+    execution_key="PROJ-200",
+    folder="./evidencias",
+    status="FAIL",
+    status_overrides={"PROJ-101": "PASS"},
+    allowed_extensions=[".pdf", ".png"],
+    upload_mode="append",
 )
 
-print(f"Test Execution created: {result.test_executions[0].key}")
-```
+if result.errors or result.tests_without_evidence or result.files_unused:
+    raise SystemExit("Sincronización incompleta; revisar resultado")
+~~~
 
-## 3. Uso de Interfaz
+El comando CLI puede imprimir errores parciales sin salir con código distinto de cero. La API permite aplicar una política explícita de fallos y validar los conteos. Comprueba además que los estados se actualizaron y que los adjuntos esperados están en Xray.
 
-Los probadores manuales pueden utilizar la **TUI** (Terminal User Interface) para evitar errores de tipeo al subir evidencias.
+## Relación con EviDoc
 
-### Escenario: Recopilación de Pantallazos en Lote
-1. Realiza tus pruebas manuales y guarda los pantallazos con el nombre del Ticket (ej: `QAX-10.png`, `QAX-11.png`).
-2. Abre PyJX2 TUI: `pyjx2 tui`.
-3. Navega a la pestaña de **Sincronización (F3)**.
-4. Selecciona la carpeta y presiona **Ejecutar**.
-5. PyJX2 se encargará de emparejar cada imagen con su respectivo ticket en Jira automáticamente.
-
+EviDoc puede generar evidencias a partir de tests automatizados; PYJX2 puede publicar los archivos resultantes siempre que sus nombres comiencen por el summary de los tests destino. La integración es por archivos, no mediante un conector nativo entre los proyectos.

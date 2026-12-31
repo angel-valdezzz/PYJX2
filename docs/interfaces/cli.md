@@ -1,75 +1,66 @@
-# Interfaz de Línea de Comandos (CLI)
+# CLI: comandos y opciones
 
-!!! abstract "Descripción"
-    PyJX2 proporciona una interfaz de línea de comandos (CLI) potente y versátil construida sobre `Typer`, permitiendo la integración nativa en pipelines de CI/CD.
+La CLI está construida con Typer. Puedes consultar los parámetros actuales sin conectar Jira:
 
-## Opciones Globales y Autenticación
+~~~bash
+pyjx2 --help
+pyjx2 setup --help
+pyjx2 sync --help
+pyjx2 config --help
+~~~
+
+## Autenticación y proyecto
+
+Estas opciones se indican **después** de `setup` o `sync`, no antes del subcomando.
 
 | Opción | Alias | Descripción |
-| :--- | :--- | :--- |
-| `--config` | `-c` | Ruta al archivo `pyjx2.toml` o `pyjx2.json`. |
-| `--env` | | Entorno: `QA` (default) o `DEV`. |
-| `--jira-username`| `-u` | Email o ID de usuario para Jira. |
-| `--password` | `-p` | API Token (soporta texto plano o `ENC:`). |
+| --- | --- | --- |
+| `--config` | `-c` | Ruta al archivo TOML/JSON. |
+| `--env` | | QA por defecto o DEV. |
+| `--jira-username` | `-u` | Usuario Jira. |
+| `--password` | `-p` | Credencial (mejor inyectar mediante entorno). |
+| `--project-key` | | Proyecto de destino. |
 
----
+## Setup
 
-## Módulo: `setup`
+~~~bash
+pyjx2 setup --test-plan PROJ-100 --execution-summary "Sprint 10" --application APP_WEB --test-mode clone
+~~~
 
-!!! info "Función"
-    El subcomando setup se encarga de generar un ambiente en Jira para los casos de prueba.
+| Opción | Alias | Requerido / valor por defecto |
+| --- | --- | --- |
+| `--test-plan` | | Requerido |
+| `--execution-summary` | `-e` | Requerido |
+| `--application` | `-a` | Requerido |
+| `--test-mode` | `-m` | `clone` (o `add`) |
 
-!!! example "Ejemplo de preparación"
-    ```bash
-    pyjx2 setup --test-plan QAX-101 --execution-summary "Sprint 10" --application CRM_WEB  # (1)
-    ```
+## Sync
 
-    1. El argumento `--application` es crucial para identificar el componente en la trazabilidad de Jira.
+~~~bash
+pyjx2 sync --execution PROJ-200 --folder ./evidencias --status FAIL --extensions .pdf,.png --mode append
+~~~
 
-### Argumentos Específicos
-- **`--test-plan`**: (Obligatorio) Llave del Test Plan origen.
-- **`--execution-summary`**: Título del nuevo Test Execution.
-- **`--application`**: Nombre del componente bajo prueba.
-- **`--test-mode`**: `clone` (Default) o `add`.
+| Opción | Alias | Requerido / valor por defecto |
+| --- | --- | --- |
+| `--execution` | `-e` | Requerido |
+| `--folder` | `-f` | Requerido |
+| `--status` | `-s` | Requerido |
+| `--recursive / --no-recursive` | `-r / -R` | Recursivo |
+| `--mode` | `-m` | `append` (o `replace`) |
+| `--extensions` | | `.pdf` |
+| `--status-map` | | JSON de estados por llave |
 
----
+## Utilidades
 
-## Módulo: `sync`
+| Comando | Acción |
+| --- | --- |
+| `pyjx2 tui` | Abre la TUI. Admite `--config`. |
+| `pyjx2 docs` | Abre manual empaquetado o inicia MkDocs si hay repositorio local. |
+| `pyjx2 config encrypt-pass VALOR` | Cifra el valor ficticio. |
+| `pyjx2 config decrypt-pass TOKEN` | Descifra un token; muestra texto plano. |
 
-!!! info "Función"
-    El comando `sync` escanea el sistema de archivos local para cargar evidencias y transicionar estados en Xray de forma masiva.
+Consulta [Seguridad](../getting-started/security.md) antes de manejar credenciales.
 
-!!! example "Subida masiva de evidencias"
-    ```bash
-    pyjx2 sync --execution QAX-200 --folder ./reports --status PASS --recursive  # (1)
-    ```
+## Códigos de salida
 
-    1. Usa `--recursive` para asegurar que las evidencias en subcarpetas (ej. por navegador) sean procesadas.
-
-### Argumentos Específicos
-- **`--execution`**: Llave del Test Execution destino.
-- **`--folder`**: Ruta al directorio de evidencias.
-- **`--status`**: Estado global (`PASS`, `FAIL`, etc.).
-- **`--recursive`**: Escaneo de subdirectorios.
-- **`--extensions`**: Lista (ej. `.pdf,.png`). Por defecto `.pdf`.
-
----
-
-<!--
-## Módulo: `config`
-... (contenido comentado)
--->
-
-## Comandos de Utilidad
-
-### `tui`
-Lanza la interfaz gráfica táctil-terminal de PyJX2. Ideal para configuraciones manuales asistidas.
-```bash
-pyjx2 tui
-```
-
-### `docs`
-Inicia el motor de documentación local (MkDocs) y abre el manual completo.
-```bash
-pyjx2 docs
-```
+Setup y Sync manejan errores fatales con código de salida 1 y determinados parámetros inválidos con código 1 o 2. Algunas operaciones parciales de Sync solo se reflejan en el resumen o los errores de la salida. No trates el código cero como garantía de que todos los archivos fueron cargados.

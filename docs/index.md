@@ -1,45 +1,108 @@
-# Bienvenidos a PYJX2
-
-PYJX2 es una herramienta de automatización para **Jira** y **Xray**, construida sobre arquitectura limpia y moderna en Python. Está diseñada con el propósito fundamental de agilizar la configuración de pruebas y la recolección de evidencias durante los distintos ciclos del desarrollo de software.
-
-!!! success "Quick Start"
-    Para comenzar de inmediato, instala la herramienta y lanza la interfaz:
-    ```bash
-    pip install .
-    pyjx2 tui
-    ```
-
-## ¿Qué puedes hacer con PYJX2?
-
-<div class="grid cards" markdown>
-
--   :material-clock-fast: **Flujo de Preparación (Setup)**
-    ---
-    Crea entornos de pruebas completos desde Test Plans. Organiza Test Sets y vincula Test Executions automáticamente.
-
--   :material-sync: **Flujo de Sincronización (Sync)**
-    ---
-    Sincroniza evidencias físicas de forma masiva. Identifica archivos, empareja llaves e inyecta adjuntos en Xray sin errores.
-
-</div>
-
-## Ecosistemas de Interacción
-
-<div class="grid cards" markdown>
-
--   :material-console: **Línea de Comandos (CLI)**
-    ---
-    Potente interfaz basada en Typer. Integración nativa en **Pipelines CI/CD** y scripts de automatización masiva.
-
--   :material-monitor-dashboard: **Interfaz Textual (TUI)**
-    ---
-    Experiencia gráfica terminal con Textual. Ideal para operaciones manuales asistidas con feedback visual en tiempo real.
-
--   :material-api: **API Python Nativa**
-    ---
-    Arquitectura limpia y extensible. Usa el patrón Facade para integrar capacidades de PyJX2 en tus propios proyectos Python.
-
-</div>
-
 ---
-[:octicons-arrow-right-24: Comenzar Instalación](getting-started/installation.md){ .md-button .md-button--primary }
+hide:
+  - toc
+---
+
+# Manual de PYJX2
+
+<div class="pyjx2-hero" markdown>
+
+<div markdown>
+
+## Del plan a la evidencia
+
+Prepara ejecuciones de prueba en Jira/Xray y sincroniza resultados y archivos de evidencia desde la misma herramienta.
+
+[Empezar :material-arrow-right:](getting-started/quickstart.md){ .md-button .md-button--primary }
+[Ver referencia CLI](interfaces/cli.md){ .md-button }
+
+</div>
+
+<div class="pyjx2-flow" markdown>
+
+**:material-clipboard-list-outline: Planifica**  
+Test Plan y casos fuente
+
+:material-arrow-down:
+
+**:material-source-branch: Prepara**  
+Test Execution y Test Set
+
+:material-arrow-down:
+
+**:material-cloud-upload-outline: Sincroniza**  
+Estados y evidencias
+
+</div>
+
+</div>
+
+## ¿Qué necesitas hacer?
+
+<div class="grid cards" markdown>
+
+-   :material-rocket-launch-outline:{ .lg .middle } **Instalar y configurar**
+
+    ---
+
+    Prepara Python, el entorno y la autenticación.
+
+    [Instalación :material-arrow-right:](getting-started/installation.md)
+
+-   :material-clipboard-text-outline:{ .lg .middle } **Preparar una regresión**
+
+    ---
+
+    Crea una ejecución y organiza tests clonados u originales.
+
+    [Guía Setup :material-arrow-right:](user-guides/setup.md)
+
+-   :material-sync:{ .lg .middle } **Subir evidencias**
+
+    ---
+
+    Asocia archivos por resumen, aplica estados y revisa resultados.
+
+    [Guía Sync :material-arrow-right:](user-guides/sync.md)
+
+-   :material-console:{ .lg .middle } **Automatizar por consola**
+
+    ---
+
+    Consulta comandos, argumentos y ejemplos reproducibles.
+
+    [CLI :material-arrow-right:](interfaces/cli.md)
+
+-   :material-monitor-dashboard:{ .lg .middle } **Operar manualmente**
+
+    ---
+
+    Utiliza la interfaz Textual desde la terminal.
+
+    [TUI :material-arrow-right:](interfaces/tui.md)
+
+-   :material-code-braces:{ .lg .middle } **Integrar con Python**
+
+    ---
+
+    Consume la fachada pública y controla los resultados del proceso.
+
+    [API Python :material-arrow-right:](advanced/python-api.md)
+
+</div>
+
+## Ruta rápida
+
+<div class="pyjx2-steps" markdown>
+
+1. Instala PYJX2 y selecciona el entorno Jira/Xray correcto.
+2. Ejecuta `setup` a partir de un Test Plan.
+3. Ejecuta tus pruebas con tu framework habitual y conserva los archivos de evidencia.
+4. Usa `sync` sobre la ejecución resultante y comprueba los estados y adjuntos en Xray.
+
+</div>
+
+!!! tip "Antes de utilizar la herramienta con datos reales"
+    Consulta las [limitaciones de configuración](getting-started/configuration.md) y las [buenas prácticas de operación](operation/troubleshooting.md). Setup y Sync modifican objetos remotos.
+
+[Arquitectura](panorama/arquitectura.md) · [Resultados y convenciones](reference/results.md) · [Solución de problemas](operation/troubleshooting.md)

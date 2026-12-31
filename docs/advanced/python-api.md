@@ -1,149 +1,82 @@
-# API Python (Para Desarrolladores)
+# API Python
 
-PyJX2 expone una interfaz programática robusta a través del patrón **Facade**, permitiendo a los desarrolladores integrar las capacidades de Jira y Xray directamente en sus propios scripts y rutinas de automatización.
+`PyJX2` es la fachada pública que permite consumir operaciones de negocio y operaciones unitarias sin depender de los adaptadores HTTP directamente.
 
-## Inicialización y Factorías
+## Inicialización
 
-Existen múltiples formas de instanciar el cliente principal dependiendo del origen de los datos.
-
-### Mediante Configuración Automática
-Ideal cuando se cuenta con un archivo `pyjx2.toml` o variables de entorno.
-
-```python
+~~~python
 from pyjx2 import PyJX2
 
-# Discovery: looks for pyjx2.toml or pyjx2.json in current directory
-pjx = PyJX2.from_config()
-```
+client = PyJX2.from_config()
+# O especificar la ruta:
+client = PyJX2.from_config("pyjx2.toml")
+~~~
 
-### Mediante Credenciales Explícitas
-Útil para integraciones dinámicas donde las credenciales se obtienen de un Vault o gestor de secretos.
+`from_credentials(username, password, env="QA")` permite construir el cliente a partir de credenciales obtenidas de un almacén de secretos. Consulta los perfiles de servidor en [Configuración](../getting-started/configuration.md).
 
-```python
-from pyjx2 import PyJX2
+## Preparar una ejecución
 
-pjx = PyJX2.from_credentials(
-    username="user@company.com",
-    password="api_token_here",
-    env="QA"  # or "DEV"
-)
-```
-
----
-
-## Gestión de Entidades (CRUD)
-
-El Facade proporciona acceso simplificado a las entidades principales de Xray.
-
-### Tests
-Operaciones unitarias sobre casos de prueba individuales.
-
-```python
-# Fetch a test
-test = pjx.get_test("QAX-123")
-
-# Create a new manual test
-new_test = pjx.create_test(
-    project_key="QAX",
-    summary="Login Validation",
-    test_type="Manual",
-    labels=["regression", "high-priority"]
+~~~python
+result = client.setup(
+    test_plan_key="PROJ-100",
+    execution_summary="Regresión semanal",
+    application="APP_WEB",
+    test_mode="clone",
+    progress_callback=print,
 )
 
-# Clone an existing test
-cloned = pjx.clone_test("QAX-101", "QAX")
-```
+for execution in result.test_executions:
+    print(execution.key)
+print(result.metrics.tests_cloned)
+print(result.metrics.tests_linked)
+~~~
 
-### Test Sets
-Agrupaciones lógicas de casos de prueba.
+`setup` acepta `clone` y `add`; `link` se procesa como incorporación sin clonar. No asumas que `result.tests` contiene todos los tests vinculados: incluye los objetos clonados.
 
-```python
-# Create a test set
-ts = pjx.create_test_set("QAX", "Sprint 1 Regression Set")
+## Sincronizar
 
-# Add tests to a set
-pjx.add_tests_to_set(ts.key, ["QAX-110", "QAX-111", "QAX-112"])
-
-# Update metadata
-pjx.update_test_set(ts.key, summary="Updated Set Title")
-```
-
-### Test Executions
-Instancias de ejecución donde se registran los resultados.
-
-```python
-# Create an execution
-exec_issue = pjx.create_test_execution(
-    project_key="QAX", 
-    summary="Daily Execution - 2024-04-08"
-)
-
-# Link a test set to an execution
-pjx.add_test_set_to_execution(exec_issue.key, ts.key)
-```
-
----
-
-## Flujos de Negocio (Business Logic)
-
-PyJX2 encapsula procesos complejos en métodos de alto nivel que incluyen orquestación y reporte de progreso.
-
-### Método `setup`
-Orquesta la creación de planes de ejecución completos.
-
-```python
-def my_logger(msg: str):
-    print(f"PyJX2 Event: {msg}")
-
-result = pjx.setup(
-    test_plan_key="QAX-100",
-    execution_summary="Weekly Regression",
-    application="APP_NAME",
-    test_mode="clone",  # "clone" or "add"
-    progress_callback=my_logger
-)
-
-print(f"Created Execution: {result.test_executions[0].key}")
-```
-
-### Método `sync`
-Sincroniza evidencias locales con Jira en un solo paso.
-
-```python
-result = pjx.sync(
-    execution_key="QAX-501",
-    folder="./test-reports/evidence",
+~~~python
+result = client.sync(
+    execution_key="PROJ-200",
+    folder="./evidencias",
     status="PASS",
+    status_overrides={"PROJ-101": "FAIL"},
+    allowed_extensions=[".pdf", ".png"],
+    upload_mode="append",
     recursive=True,
-    upload_mode="append"  # "append" or "replace"
+    progress_callback=print,
 )
+print(result.updated_tests, result.files_uploaded)
+print(result.errors)
+~~~
 
-print(f"Updated {result.updated_tests} tests with evidence.")
-```
+Los argumentos `status`, `upload_mode` y `recursive` tienen defaults PASS, append y True. A diferencia de CLI, `allowed_extensions=None` en la API no restringe las extensiones. Recomiendo pasar una lista explícita.
 
----
+## Referencia de operaciones
 
-## Utilidades de Seguridad
+| Entidad | Métodos |
+| --- | --- |
+| Test | `get_test(key)`, `create_test(project_key, summary, test_type, labels)`, `clone_test(source_key, target_project_key)` |
+| Test Set | `get_test_set(key)`, `create_test_set(project_key, summary)`, `update_test_set(key, **kwargs)`, `add_tests_to_set(test_set_key, test_keys)` |
+| Test Execution | `get_test_execution(key)`, `create_test_execution(project_key, summary, **kwargs)`, `update_test_execution(key, **kwargs)`, `add_test_set_to_execution(execution_key, test_set_key)` |
+| Test Plan | `get_test_plan(key)`, `get_tests_from_plan(plan_key)` |
+| Resultados | `get_tests_from_execution(execution_key)`, `update_test_status(execution_key, test_key, status)`, `upload_test_evidence(execution_key, test_key, file_path)` |
 
-Métodos auxiliares para el manejo de credenciales cifradas.
+Los métodos de consulta individual pueden devolver `None`. Las llaves y estados del dominio se representan mediante value objects; usa `str(...)` si necesitas serializarlos.
 
-```python
-# Encrypt plain text for config files
-secret_token = PyJX2.encrypt_password("my_secret_password")
-# Result: "ENC:..."
+## Operaciones directas
 
-# Decrypt for audit / internal use
-plain = PyJX2.decrypt_password(secret_token)
-```
+~~~python
+test = client.get_test("PROJ-101")
+if test is not None:
+    print(test.summary)
 
-## Vías de Escape (Escape Hatches)
+client.update_test_status("PROJ-200", "PROJ-101", "FAIL")
+client.upload_test_evidence(
+    "PROJ-200", "PROJ-101", "./evidencias/Login.pdf"
+)
+~~~
 
-Si se requiere realizar operaciones REST crudas que no están expuestas en los métodos simplificados, se puede acceder directamente a los clientes de bajo nivel.
+Estos métodos modifican el Test Run remoto. Para métodos HTTP especializados existen las propiedades `jira` y `xray`, pero su uso acopla el script a detalles de infraestructura.
 
-```python
-# Post directly to Jira API
-pjx.jira.post("issue/QAX-123/comment", {"body": "Automation finished."})
-
-# Call Xray specific endpoints
-pjx.xray.get("testrun/123456")
-```
+[Referencia de resultados](../reference/results.md)

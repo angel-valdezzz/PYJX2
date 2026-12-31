@@ -1,70 +1,49 @@
-# Interfaz Gráfica (TUI)
+# TUI: interfaz de terminal
 
-!!! abstract "Descripción"
-    La Interfaz Textual (TUI) de PyJX2 ofrece una experiencia visual y asistida directamente en la terminal, eliminando la necesidad de recordar argumentos complejos de CLI.
+La interfaz Textual permite ejecutar las operaciones desde una terminal y ofrece controles de autenticación, preparación, sincronización y seguridad.
 
-## Navegación y Uso
+~~~bash
+pyjx2 tui
+~~~
 
-!!! info "Atajos Globales"
-    - **Pestañas (F1 - F4)**: Cambia entre las diferentes herramientas.
-    - **Navegación**: Usa `TAB` / `Shift+TAB` para moverte entre campos.
-    - **Acción**: `Enter` o `Espacio` para activar botones.
-    - **Ratón**: Soporte completo para clics directos.
+## Navegación
 
----
+| Atajo | Pantalla |
+| --- | --- |
+| F1 | Autenticación |
+| F2 | Preparación (Setup) |
+| F3 | Sincronización (Sync) |
+| F4 | Seguridad |
+| Ctrl+Q / Ctrl+C | Salir |
 
-## Panel Global: Autenticación
+F5 corresponde a Configuración, actualmente deshabilitada. Usa Tab para pasar entre controles y el ratón cuando la terminal lo admita.
 
-!!! note "Propósito"
-    Ubicado en la parte superior, centraliza el acceso a Jira y Xray para evitar redundancia de datos.
+## F1 · Autenticación
 
-- **Entorno**: Selección rápida entre `QA` y `DEV`.
-- **Credenciales**: Usuario y Token (soporta `ENC:...`).
+Selecciona QA o DEV e introduce usuario y contraseña/token. La TUI requiere estos datos en el panel de autenticación; el archivo puede ser opcional.
 
----
+## F2 · Preparación
 
-## Pestaña F1: Preparación (Setup)
+1. Proporciona el Test Plan, título de la ejecución y aplicación.
+2. Selecciona Clonar o Agregar.
+3. Pulsa Ejecutar y revisa las llaves que aparecen en la bitácora.
 
-!!! tip "Uso Visual"
-    Permite configurar la jerarquía de ejecución en Jira de forma visual. Los campos se validan en tiempo real.
+!!! note "Controles aún no conectados"
+    La pantalla muestra controles de fuentes de tests (archivo/Xray/manual), pero la ejecución actual llama a la fachada Setup con plan, título, aplicación y modo. No presupongas que esos controles modifican el origen.
 
-**Proceso:**
-1. Ingresa la **Llave del Test Plan**.
-2. Define el **Título** y la **Aplicación**.
-3. Selecciona el **Modo** (`clone` o `add`).
-4. Presiona **Ejecutar**. La TUI mostrará una **barra de progreso** y bitácora detallada.
+## F3 · Sincronización
 
----
+1. Ingresa la llave del Test Execution y selecciona la carpeta.
+2. Indica estado, modo y extensiones.
+3. Añade subgrupos por llave si necesitas estados distintos.
+4. Ejecuta y revisa las entradas y resultados en la bitácora.
 
-## Pestaña F2: Sincronización (Sync)
+El flujo actual llama a la API sin transmitir explícitamente la casilla de recursividad; se utiliza el valor predeterminado recursivo. Para controlarlo, usa CLI o API.
 
-!!! tip "Carga Masiva"
-    Ideal para subir evidencias físicas desde carpetas locales de forma automatizada y sin errores.
+## F4 · Seguridad
 
-**Proceso:**
-1. Define la **Llave de Ejecución**.
-2. Selecciona la **Carpeta local** de evidencias.
-3. Configura el **Estado** y opciones de escaneo.
-4. Presiona **Ejecutar**.
+Los controles permiten convertir un texto en un token ENC, descifrarlo y copiarlo. Revisa los [límites de seguridad](../getting-started/security.md) antes de usar credenciales reales.
 
----
+## Ayuda integrada
 
-<!--
-## Pestaña F3: Configuración (Config) ⚠️
-... (contenido comentado)
--->
-
----
-
-## Pestaña F4: Seguridad (Security)
-
-!!! security "Gestión de Tokens"
-    Herramientas para cifrar y descifrar credenciales de forma segura.
-
-- **Encriptar**: Genera el string `ENC:...` para tus archivos de configuración.
-- **Desencriptar**: Valida el contenido de un token cifrado.
-
----
-
-!!! success "Ayuda Integrada"
-    En la parte inferior de la TUI encontrarás el botón **📖 Visualizar Documentación**. Al pulsarlo, se lanzará automáticamente este manual en tu navegador Chrome.
+El botón de documentación abre el manual empaquetado cuando está disponible o inicia MkDocs en un repositorio local. Consulta la [documentación web](https://angel-valdezzz.github.io/PYJX2/) para ver la versión publicada.
